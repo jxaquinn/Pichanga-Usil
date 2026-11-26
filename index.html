@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PICHANGA USIL⚽</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#E6F6F2;--bgink:#1F2D3B;--surface:#2C3E50;--ink:#F1F7F6;--muted:#AEBFC9;--line:rgba(255,255,255,.16);--field:rgba(255,255,255,.09);--pitch:#1F2D3B;--pitch-ink:#F1F7F6;--accent:#1ABC9C;--accent-ink:#10202B;--win:#5EE08F;--danger:#FF8F80;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--bgink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;margin:0;letter-spacing:.01em}
+h1{font-size:2.4rem}h2{font-size:1.5rem;margin-bottom:10px}
+section{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);min-width:0}
+select option{background:var(--surface);color:var(--ink)}
+input::placeholder{color:var(--muted)}
+input{flex:1 1 180px}select{flex:1 1 150px}
+button{font:600 .95rem Barlow,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tools button:focus-visible{outline-color:var(--surface)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tools button{color:var(--bgink);border-color:var(--bgink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-weight:500}
+.chip button{border:0;padding:0 7px;font-size:1.1rem;color:var(--danger)}
+.muted{color:var(--muted);font-size:.9rem}
+.board{background:var(--pitch);color:var(--pitch-ink);border-radius:10px;padding:18px;display:grid;gap:14px;border:1px solid var(--line)}
+.clock{font:700 clamp(3.5rem,16vw,6.5rem)/1 "Barlow Condensed",Impact,sans-serif;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock.run{color:var(--accent)}
+.clock.over{color:#FF5A4A}
+.limit{text-align:center;font-weight:600;color:var(--muted)}
+.limit.over{color:#FF5A4A}
+.late{color:#FF6B5C;font-weight:600}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}
+.team{font:700 1.5rem "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.goals{display:flex;align-items:center;justify-content:center;gap:10px}
+.goals b{font:700 3.2rem/1 "Barlow Condensed",sans-serif;min-width:2ch;font-variant-numeric:tabular-nums}
+.goals button{border-color:var(--pitch-ink);color:var(--pitch-ink);width:40px;height:40px;padding:0;font-size:1.3rem}
+.dash{font-size:2rem;opacity:.6}
+.board .row{justify-content:center}
+.board button:not(.primary){border-color:var(--pitch-ink);color:var(--pitch-ink)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.85rem}
+td.n,th.n{text-align:left}td.n{font-weight:600}
+td.pts{font:700 1.3rem "Barlow Condensed",sans-serif}
+tbody tr:first-child td.pos{box-shadow:inset 4px 0 var(--accent)}
+.pos{color:var(--muted);width:2rem}
+.pos-g{color:var(--win)}.neg{color:var(--danger)}
+ul{list-style:none;margin:0;padding:0}
+li.m{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+li.m button{border-color:var(--line);color:var(--danger);padding:4px 10px}
+.sp{background:rgba(255,255,255,.08);color:var(--pitch-ink);border-radius:8px;padding:12px;display:grid;gap:8px}
+.sp[hidden]{display:none}
+.sp label{font-weight:600}
+.gl{display:grid;gap:2px;font-size:.95rem}
+.gl li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.15);padding:4px 0}
+.gl button{padding:3px 10px;font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.clock{transition:color .2s}}
+[hidden]{display:none!important}
+.scr{max-width:520px;margin:0 auto;padding:48px 16px;display:grid;gap:16px;text-align:center}
+.scr h1{font-size:clamp(2.6rem,12vw,4.2rem);line-height:1}
+.scr p{margin:0}
+.scr>.muted,.scr>p.muted{color:var(--bgink);opacity:.75}
+.scr>button{color:var(--bgink);border-color:var(--bgink)}
+.scr>button.primary{color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;text-align:left}
+.card label{font-weight:600}
+.big{padding:15px 20px;font-size:1.15rem}
+.badge{background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:.9rem}
+.rq{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-bottom:6px;border-left:4px solid var(--accent);background:var(--field);border-radius:6px}
+#cd{flex:0 1 120px;font:700 1.3rem "Barlow Condensed",sans-serif;letter-spacing:.15em;text-align:center}
+body[data-role="collab"] .h-only,body[data-role="fan"] .h-only,body[data-role="fan"] .c-only,body[data-role="local"] .on-only,body:not([data-role="host"]) .host-only{display:none!important}
+.pulse{font-size:3rem;line-height:1}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.25)}}}
+</style>
+</head>
+<body data-role="local">
+<div id="home" class="scr">
+  <h1>PICHANGA USIL⚽</h1>
+  <p>Organiza tu liguilla, registra goles y sigue la tabla en vivo.</p>
+  <button class="primary big" data-go="menu">Comenzar</button>
+</div>
+
+<div id="menu" class="scr" hidden>
+  <h2>¿Cómo quieres jugar?</h2>
+  <div class="card">
+    <button class="primary big" id="mlocal">Torneo local</button>
+    <button class="big" data-go="online">Torneo en línea</button>
+  </div>
+  <button data-go="home">Volver</button>
+</div>
+
+<div id="online" class="scr" hidden>
+  <h2>Torneo en línea</h2>
+  <p id="ow" class="muted" hidden>El modo en línea solo funciona abriendo la página publicada en claude.ai con tu cuenta. Desde un archivo descargado no está disponible.</p>
+  <div class="card">
+    <button class="primary big" id="ocreate">Crear partida</button>
+    <button class="big" data-go="join">Entrar a partida</button>
+  </div>
+  <p id="om" class="muted" role="status"></p>
+  <button data-go="menu">Volver</button>
+</div>
+
+<div id="join" class="scr" hidden>
+  <h2>Entrar a partida</h2>
+  <div class="card">
+    <label for="jc">Código de la partida</label>
+    <input id="jc" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Ej: K7M2P">
+    <label for="jn">Tu nombre</label>
+    <input id="jn" maxlength="24" placeholder="Para que el host te reconozca">
+    <p class="muted">¿Cómo quieres entrar?</p>
+    <button class="primary big" id="jcol">Colaborador</button>
+    <button class="big" id="jfan">Hincha</button>
+    <p class="muted"><b>Colaborador:</b> registra goles y goleadores (el host debe aceptarte). <b>Hincha:</b> solo ve las tablas.</p>
+  </div>
+  <p id="jm" class="muted" role="status"></p>
+  <button data-go="online">Volver</button>
+</div>
+
+<div id="wait" class="scr" hidden>
+  <h2>Sala de espera</h2>
+  <div class="card" style="text-align:center">
+    <div class="pulse" aria-hidden="true">⚽</div>
+    <p id="wmsg">Esperando que el host acepte tu solicitud…</p>
+    <p class="muted">Partida <b id="wcode"></b> · <span id="wname"></span></p>
+  </div>
+  <div class="card" id="wopt" hidden><button class="primary big" id="wfan">Entrar como hincha</button></div>
+  <button id="wback">Cancelar solicitud</button>
+</div>
+
+<main id="app" hidden>
+  <div class="tools">
+    <h1>PICHANGA USIL⚽</h1>
+    <div class="row"><span class="badge" id="rb"></span><button id="leave">Salir</button><button class="h-only" id="reset">Borrar todo</button></div>
+  </div>
+
+  <section class="on-only" id="info">
+    <h2>Partida en línea</h2>
+    <p class="muted" id="rolenote"></p>
+    <div class="host-only">
+      <div class="row"><input id="cd" readonly aria-label="Código de la partida"><button id="ccd">Copiar código</button></div>
+      <p class="muted" id="cpm">Comparte este código con quienes quieran entrar. También deben poder abrir la página: compártela en claude.ai (Compartir → cualquier persona con el enlace, con permiso de colaborador).</p>
+      <div class="row" style="margin-top:12px;justify-content:space-between"><h2 style="margin:0">Solicitudes de colaborador</h2><button id="rfr">Actualizar</button></div>
+      <div id="rq"></div>
+    </div>
+  </section>
+
+  <section class="c-only">
+    <h2>Equipos</h2>
+    <div class="row h-only">
+      <input id="tn" placeholder="Nombre del equipo" maxlength="24" aria-label="Nombre del equipo">
+      <button class="primary" id="add">Agregar equipo</button>
+    </div>
+    <p class="muted" id="cnt"></p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="c-only">
+    <h2>Partido</h2>
+    <div class="row h-only" style="margin-bottom:12px">
+      <select id="sh" aria-label="Equipo local"></select>
+      <select id="sa" aria-label="Equipo visitante"></select>
+    </div>
+    <div class="board">
+      <div class="clock" id="clock">00:00</div>
+      <div class="limit" id="lim"></div>
+      <div class="row h-only">
+        <button class="primary" id="go">Iniciar</button>
+        <button id="rst">Reiniciar cronómetro</button>
+      </div>
+      <div class="score">
+        <div><div class="team" id="nh">Local</div><div class="goals"><button data-g="h-" aria-label="Quitar gol local">−</button><b id="gh">0</b><button data-g="h+" aria-label="Sumar gol local">+</button></div></div>
+        <div class="dash">:</div>
+        <div><div class="team" id="na">Visitante</div><div class="goals"><button data-g="a-" aria-label="Quitar gol visitante">−</button><b id="ga">0</b><button data-g="a+" aria-label="Sumar gol visitante">+</button></div></div>
+      </div>
+      <div class="sp" id="sp" hidden>
+        <label for="sn" id="spl">¿Quién anotó?</label>
+        <div class="row"><input id="sn" list="pl" maxlength="28" placeholder="Nombre del jugador" autocomplete="off"><button class="primary" id="sok">Guardar</button><button id="sno">Omitir</button></div>
+      </div>
+      <datalist id="pl"></datalist>
+      <ul class="gl" id="gl"></ul>
+      <div class="row h-only"><button class="primary" id="fin">Finalizar y guardar partido</button></div>
+    </div>
+    <p class="muted" id="msg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Tabla de posiciones</h2>
+    <p class="muted">Victoria 3 puntos, empate 1, derrota 0. Desempate: diferencia de goles y luego goles a favor.</p>
+    <div class="wrap"><table>
+      <thead><tr><th>#</th><th class="n">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Goleadores</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>#</th><th class="n">Jugador</th><th class="n">Equipo</th><th>Goles</th></tr></thead>
+      <tbody id="sc"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Partidos jugados</h2>
+    <ul id="hist"></ul>
+  </section>
+</main>
+
+<script>
+var KEY="liguilla-v1",MAX=8,LIMIT=480,BASE="https://claude.ai/artifact/22CjKmjA3FPY8fueupjLgG";
+var MODE="local",S={teams:[],matches:[]},L={goals:[],t:0,start:null,h:"",a:""},pend="";
+var G={db:null,uid:null,code:"",ref:null,unsubs:[],q:Promise.resolve(),wun:null,wp:null,rr:null,poll:null,inflight:0,last:"",lg:""};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function name(id){var t=S.teams.find(function(x){return x.id===id});return t?t.name:"—"}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")}
+function elapsed(){return L.t+(L.start?Math.max(0,Math.floor((Date.now()-L.start)/1000)):0)}
+function say(t){$("msg").textContent=t}
+function go(id){["home","menu","online","join","wait","app"].forEach(function(x){$(x).hidden=x!==id});window.scrollTo(0,0)}
+function isRemote(){return MODE==="collab"||MODE==="fan"}
+function online(){return MODE!=="local"}
+function gcol(){return G.db.collection("games/"+G.code+"/goals")}
+function loadLocal(){S={teams:[],matches:[]};try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}}
+function persist(){
+  if(MODE==="local"){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return}
+  if(MODE!=="host"||!G.ref)return;
+  G.q=G.q.then(function(){return G.ref.update({teams:S.teams,matches:S.matches,live:{t:L.t,start:L.start,h:$("sh").value,a:$("sa").value}})}).catch(function(){say("No se pudo sincronizar. Revisa tu conexión.")});
+}
+function track(p){G.inflight++;p.catch(denied).then(function(){G.inflight--})}
+function denied(){say("Tu cuenta no puede escribir en esta partida. Pide al host que comparta la página con permiso de colaborador.")}
+
+/* ---------- render ---------- */
+function renderTeams(){
+  $("cnt").textContent=S.teams.length+" de "+MAX+" equipos registrados";
+  $("add").disabled=S.teams.length>=MAX;
+  $("chips").innerHTML=S.teams.map(function(t){return '<span class="chip">'+esc(t.name)+'<button class="h-only" data-del="'+esc(t.id)+'" aria-label="Eliminar '+esc(t.name)+'">×</button></span>'}).join("");
+  var o=S.teams.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join("");
+  var h=$("sh"),a=$("sa"),hv=isRemote()?L.h:(h.value||L.h),av=isRemote()?L.a:(a.value||L.a);
+  h.innerHTML=a.innerHTML=o;
+  h.value=hv||(S.teams[0]&&S.teams[0].id)||"";
+  a.value=av||(S.teams[1]&&S.teams[1].id)||"";
+  if(h.value===a.value&&S.teams[1])a.value=S.teams.find(function(t){return t.id!==h.value}).id;
+  names();
+}
+function names(){$("nh").textContent=$("sh").value?name($("sh").value):"Local";$("na").textContent=$("sa").value?name($("sa").value):"Visitante"}
+function renderTable(){
+  var r={};
+  S.teams.forEach(function(t){r[t.id]={n:t.name,pj:0,g:0,e:0,p:0,gf:0,gc:0}});
+  S.matches.forEach(function(m){
+    var x=r[m.h],y=r[m.a];if(!x||!y)return;
+    x.pj++;y.pj++;x.gf+=m.hg;x.gc+=m.ag;y.gf+=m.ag;y.gc+=m.hg;
+    if(m.hg>m.ag){x.g++;y.p++}else if(m.hg<m.ag){y.g++;x.p++}else{x.e++;y.e++}
+  });
+  var rows=Object.keys(r).map(function(k){var v=r[k];v.dg=v.gf-v.gc;v.pts=v.g*3+v.e;return v});
+  rows.sort(function(a,b){return b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.n.localeCompare(b.n)});
+  $("tb").innerHTML=rows.length?rows.map(function(v,i){
+    return '<tr><td class="pos">'+(i+1)+'</td><td class="n">'+esc(v.n)+'</td><td>'+v.pj+'</td><td>'+v.g+'</td><td>'+v.e+'</td><td>'+v.p+'</td><td>'+v.gf+'</td><td>'+v.gc+'</td><td class="'+(v.dg>0?"pos-g":v.dg<0?"neg":"")+'">'+(v.dg>0?"+":"")+v.dg+'</td><td class="pts">'+v.pts+'</td></tr>'
+  }).join(""):'<tr><td colspan="10" class="muted">Aún no hay equipos.</td></tr>';
+}
+function renderScorers(){
+  var r={};
+  S.matches.forEach(function(m){(m.sc||[]).forEach(function(s){var k=s.tm+"|"+s.p.toLowerCase();if(!r[k])r[k]={p:s.p,tm:s.tm,n:0};r[k].n++})});
+  var rows=Object.keys(r).map(function(k){return r[k]}).sort(function(a,b){return b.n-a.n||a.p.localeCompare(b.p)});
+  $("sc").innerHTML=rows.length?rows.map(function(v,i){return '<tr><td class="pos">'+(i+1)+'</td><td class="n">'+esc(v.p)+'</td><td class="n">'+esc(name(v.tm))+'</td><td class="pts">'+v.n+'</td></tr>'}).join(""):'<tr><td colspan="4" class="muted">Los goleadores aparecerán al guardar partidos con nombres.</td></tr>';
+}
+function late(m){return m.t>LIMIT?' <span class="late">· Excedió el tiempo (+'+fmt(m.t-LIMIT)+')</span>':''}
+function scTxt(m){return m.sc&&m.sc.length?'<br><small class="muted">Goles: '+m.sc.map(function(s){return esc(s.p)+' '+fmt(s.t)}).join(", ")+'</small>':''}
+function renderHist(){
+  $("hist").innerHTML=S.matches.length?S.matches.slice().reverse().map(function(m){
+    return '<li class="m"><span><b>'+esc(name(m.h))+' '+m.hg+' : '+m.ag+' '+esc(name(m.a))+'</b> <span class="muted">· '+fmt(m.t)+'</span>'+late(m)+scTxt(m)+'</span><button class="h-only" data-dm="'+esc(m.id)+'">Eliminar</button></li>'
+  }).join(""):'<li class="muted">Aún no hay partidos guardados.</li>';
+}
+function cnt(k){return L.goals.filter(function(g){return g.k===k}).length}
+function tid(k){return $(k==="h"?"sh":"sa").value}
+function renderGoals(){
+  $("gl").innerHTML=L.goals.map(function(g){return '<li><span>'+fmt(g.t)+' · '+esc(name(tid(g.k)))+': <b>'+(g.p?esc(g.p):'sin nombre')+'</b></span><button data-ge="'+esc(g.id)+'">'+(g.p?'Editar':'Nombrar')+'</button></li>'}).join("");
+}
+function renderClock(){
+  var e=elapsed(),ov=e>LIMIT;
+  $("clock").textContent=fmt(e);
+  $("clock").classList.toggle("run",!!L.start);
+  $("clock").classList.toggle("over",ov);
+  $("lim").classList.toggle("over",ov);
+  $("lim").textContent=ov?"Tiempo excedido: +"+fmt(e-LIMIT):"Duración del partido: "+fmt(LIMIT);
+}
+function renderLive(){
+  $("gh").textContent=cnt("h");$("ga").textContent=cnt("a");
+  renderGoals();renderClock();
+  $("go").textContent=L.start?"Pausar":(L.t>0?"Continuar":"Iniciar");
+}
+function all(){renderTeams();renderTable();renderScorers();renderHist();renderLive()}
+setInterval(renderClock,500);
+
+/* ---------- goles ---------- */
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function addGoal(k){
+  var g={id:newId(),k:k,p:"",t:elapsed(),at:Date.now()};
+  L.goals.push(g);
+  if(online())track(gcol().doc(g.id).set(g));
+  return g;
+}
+function removeLast(k){
+  for(var i=L.goals.length-1;i>=0;i--){if(L.goals[i].k===k){var g=L.goals.splice(i,1)[0];if(online())track(gcol().doc(g.id).delete());break}}
+}
+function closeP(){pend="";$("sp").hidden=true;renderGoals()}
+function openP(id){
+  var g=L.goals.find(function(x){return x.id===id});if(!g)return;
+  pend=id;var tm=tid(g.k),seen={};
+  S.matches.forEach(function(m){(m.sc||[]).forEach(function(s){if(s.tm===tm)seen[s.p]=1})});
+  L.goals.forEach(function(x){if(x.p&&tid(x.k)===tm)seen[x.p]=1});
+  $("pl").innerHTML=Object.keys(seen).map(function(p){return '<option value="'+esc(p)+'">'}).join("");
+  $("spl").textContent="¿Quién anotó para "+name(tm)+"?";
+  $("sn").value=g.p;$("sp").hidden=false;$("sn").focus();
+}
+function commit(){
+  if(pend){var g=L.goals.find(function(x){return x.id===pend});
+    if(g){g.p=$("sn").value.trim();if(online())track(gcol().doc(g.id).update({p:g.p}))}}
+  closeP();
+}
+function onGoals(snap){
+  var gs=snap.docs.map(function(d){return d.data()}).sort(function(a,b){return a.at-b.at}),k=JSON.stringify(gs);
+  if(G.inflight>0||k===G.lg)return;
+  G.lg=k;L.goals=gs;renderLive();
+}
+
+/* ---------- partido (local y host) ---------- */
+function pause(){if(L.start){L.t=elapsed();L.start=null}}
+function dropGoals(){if(MODE==="host")L.goals.forEach(function(g){gcol().doc(g.id).delete().catch(function(){})});L.goals=[]}
+function resetLive(){pause();dropGoals();L.t=0;pend="";$("sp").hidden=true;renderLive()}
+function addTeam(){
+  var v=$("tn").value.trim();
+  if(!v)return say("Escribe el nombre del equipo.");
+  if(S.teams.length>=MAX)return say("Máximo "+MAX+" equipos.");
+  if(S.teams.some(function(t){return t.name.toLowerCase()===v.toLowerCase()}))return say("Ese equipo ya está registrado.");
+  S.teams.push({id:"t"+Date.now(),name:v});
+  $("tn").value="";say("");persist();all();
+}
+function finish(){
+  var h=$("sh").value,a=$("sa").value;
+  if(S.teams.length<2)return say("Registra al menos 2 equipos.");
+  if(h===a)return say("Elige dos equipos distintos.");
+  commit();
+  var t=elapsed(),hg=cnt("h"),ag=cnt("a");
+  var sc=L.goals.filter(function(g){return g.p}).map(function(g){return {tm:g.k==="h"?h:a,p:g.p,t:g.t}});
+  S.matches.push({id:"m"+Date.now(),h:h,a:a,hg:hg,ag:ag,t:t,sc:sc});
+  say("Guardado: "+name(h)+" "+hg+" : "+ag+" "+name(a)+" ("+fmt(t)+")"+(t>LIMIT?". El partido excedió el tiempo por "+fmt(t-LIMIT)+".":"."));
+  resetLive();persist();all();
+}
+
+/* ---------- eventos ---------- */
+$("add").onclick=addTeam;
+$("tn").onkeydown=function(e){if(e.key==="Enter")addTeam()};
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var d=b.dataset;
+  if(d.go)go(d.go);
+  if(d.del){
+    if(!confirm("¿Eliminar el equipo y sus partidos?"))return;
+    S.teams=S.teams.filter(function(t){return t.id!==d.del});
+    S.matches=S.matches.filter(function(m){return m.h!==d.del&&m.a!==d.del});
+    persist();all();
+  }
+  if(d.dm){S.matches=S.matches.filter(function(m){return m.id!==d.dm});persist();all()}
+  if(d.g){
+    var k=d.g[0];
+    if(d.g[1]==="+"){commit();var g=addGoal(k);renderLive();openP(g.id)}
+    else{removeLast(k);closeP();renderLive()}
+  }
+  if(d.ge)openP(d.ge);
+  if(d.ok||d.no){G.db.doc("games/"+G.code+"/requests/"+(d.ok||d.no)).update({status:d.ok?"ok":"no"}).catch(denied)}
+});
+$("sh").onchange=$("sa").onchange=function(){names();persist()};
+$("go").onclick=function(){if(L.start)pause();else L.start=Date.now();persist();renderLive()};
+$("rst").onclick=function(){if(elapsed()===0||confirm("¿Reiniciar el cronómetro?")){L.t=0;L.start=L.start?Date.now():null;persist();renderLive()}};
+$("fin").onclick=finish;
+$("reset").onclick=function(){
+  if(!confirm("Se borrarán equipos y partidos. ¿Continuar?"))return;
+  S={teams:[],matches:[]};resetLive();persist();all();say("");
+};
+$("sok").onclick=commit;$("sno").onclick=closeP;
+$("sn").onkeydown=function(e){if(e.key==="Enter")commit();if(e.key==="Escape")closeP()};
+
+/* ---------- modo en línea ---------- */
+var LABEL={local:"Torneo local",host:"Host",collab:"Colaborador",fan:"Hincha"};
+var NOTE={host:"Tú controlas equipos, cronómetro y partidos. Acepta o rechaza a los colaboradores.",collab:"Puedes registrar goles y goleadores. El host controla equipos y cronómetro.",fan:"Estás como hincha: solo puedes ver las tablas."};
+function stopWait(){if(G.wun){G.wun();G.wun=null}if(G.wp){clearInterval(G.wp);G.wp=null}}
+function unsubAll(){G.unsubs.forEach(function(f){try{f()}catch(e){}});G.unsubs=[];stopWait();if(G.poll){clearInterval(G.poll);G.poll=null}}
+function apply(d){var k=JSON.stringify(d);if(k===G.last)return;G.last=k;S.teams=d.teams||[];S.matches=d.matches||[];var v=d.live||{};L.t=v.t||0;L.start=v.start||null;L.h=v.h||"";L.a=v.a||"";all()}
+function setRole(r){MODE=r;document.body.dataset.role=r;$("rb").textContent=LABEL[r];$("rolenote").textContent=NOTE[r]||""}
+function startLocal(){unsubAll();setRole("local");L={goals:[],t:0,start:null,h:"",a:""};pend="";$("sp").hidden=true;loadLocal();all();say("");go("app")}
+async function enterGame(code,role){
+  unsubAll();G.code=code;G.ref=G.db.doc("games/"+code);G.last="";G.lg="";G.inflight=0;
+  S={teams:[],matches:[]};L={goals:[],t:0,start:null,h:"",a:""};pend="";$("sp").hidden=true;
+  setRole(role);$("cd").value=code;say("");
+  go("app");
+  G.unsubs.push(gcol().onSnapshot(onGoals,function(){}));
+  if(role==="host"){
+    var s=await G.ref.get();if(s.exists)apply(s.data());else all();
+    G.unsubs.push(G.db.collection("games/"+code+"/requests").onSnapshot(function(q){renderReq(q.docs.map(function(x){return x.data()}))},function(){$("rq").innerHTML='<p class="muted">No se pudieron cargar las solicitudes. Toca Actualizar.</p>'}));
+  }else{
+    all();
+    G.unsubs.push(G.ref.onSnapshot(function(s){if(s.exists)apply(s.data())},function(){say("No se pudo conectar con la partida.")}));
+  }
+  G.poll=setInterval(poll,4000);
+}
+function renderReq(a){
+  var p=a.filter(function(r){return r.status==="pending"}),ok=a.filter(function(r){return r.status==="ok"});
+  $("rq").innerHTML=(p.length?p.map(function(r){return '<div class="rq"><span><b>'+esc(r.name)+'</b> quiere ser colaborador</span><span class="row"><button class="primary" data-ok="'+esc(r.uid)+'">Aceptar</button><button data-no="'+esc(r.uid)+'">Rechazar</button></span></div>'}).join(""):'<p class="muted">Sin solicitudes pendientes.</p>')+(ok.length?'<p class="muted">Colaboradores aceptados: '+ok.map(function(r){return esc(r.name)}).join(", ")+'</p>':'');
+}
+function poll(){
+  if(!G.db||!G.code||G.inflight>0||document.hidden)return;
+  if(MODE==="host")G.db.collection("games/"+G.code+"/requests").get().then(function(q){renderReq(q.docs.map(function(x){return x.data()}))}).catch(function(){});
+  if(isRemote())G.ref.get().then(function(s){if(s.exists)apply(s.data())}).catch(function(){});
+  if(online())gcol().get().then(onGoals).catch(function(){});
+}
+function noDb(el){$(el).textContent="El modo en línea no está disponible aquí. Abre la página publicada en claude.ai con tu cuenta.";return false}
+var AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function rand(){var s="";for(var i=0;i<5;i++)s+=AB[Math.floor(Math.random()*AB.length)];return s}
+$("mlocal").onclick=startLocal;
+$("ocreate").onclick=async function(){
+  if(!G.db)return noDb("om");
+  $("om").textContent="Creando partida…";
+  try{
+    var code,ref;
+    for(var i=0;i<6;i++){code=rand();ref=G.db.doc("games/"+code);var s=await ref.get();if(!s.exists)break}
+    await ref.set({hostId:G.uid,teams:[],matches:[],live:{t:0,start:null,h:"",a:""},at:Date.now()});
+    $("om").textContent="";
+    enterGame(code,"host");
+  }catch(e){$("om").textContent="No se pudo crear la partida. Intenta de nuevo."}
+};
+async function joinAs(role){
+  var m=$("jm");
+  if(!G.db)return noDb("jm");
+  var code=$("jc").value.trim().toUpperCase(),nm=$("jn").value.trim();
+  if(code.length!==5){m.textContent="Escribe el código de 5 caracteres.";return}
+  m.textContent="Buscando partida…";
+  try{
+    var s=await G.db.doc("games/"+code).get();
+    if(!s.exists){m.textContent="No encontré esa partida. Revisa el código.";return}
+    m.textContent="";
+    if(s.data().hostId===G.uid)return enterGame(code,"host");
+    if(role==="fan")return enterGame(code,"fan");
+    if(!nm){m.textContent="Escribe tu nombre para que el host te reconozca.";return}
+    var rr=G.db.doc("games/"+code+"/requests/"+G.uid),rs=await rr.get();
+    if(rs.exists&&rs.data().status==="ok")return enterGame(code,"collab");
+    await rr.set({uid:G.uid,name:nm,status:"pending",at:Date.now()});
+    G.rr=rr;
+    $("wmsg").textContent="Esperando que el host acepte tu solicitud…";$("wopt").hidden=true;$("wcode").textContent=code;$("wname").textContent=nm;
+    go("wait");
+    var chk=function(x){var st=x.exists&&x.data().status;
+      if(st==="ok"){stopWait();enterGame(code,"collab")}
+      else if(st==="no"){stopWait();$("wmsg").textContent="El host no aceptó tu solicitud. Puedes entrar como hincha para ver las tablas.";$("wopt").hidden=false}};
+    stopWait();
+    G.wun=rr.onSnapshot(chk,function(){});
+    G.wp=setInterval(function(){rr.get().then(chk).catch(function(){})},3000);
+    $("wfan").onclick=function(){stopWait();enterGame(code,"fan")};
+  }catch(e){m.textContent="No se pudo completar. Si eres colaborador, pide al host que comparta la página con permiso de colaborador."}
+}
+$("jcol").onclick=function(){joinAs("collab")};
+$("jfan").onclick=function(){joinAs("fan")};
+$("wback").onclick=function(){stopWait();if(G.rr){G.rr.delete().catch(function(){});G.rr=null}go("join")};
+$("rfr").onclick=poll;
+$("leave").onclick=function(){unsubAll();closeP();setRole("local");L={goals:[],t:0,start:null,h:"",a:""};go("menu")};
+function copyEl(id,btn){var el=$(id);el.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(el.value).catch(function(){})}
+  var o=btn.textContent;btn.textContent="¡Copiado!";setTimeout(function(){btn.textContent=o},1500)}
+$("ccd").onclick=function(){copyEl("cd",$("ccd"))};
+(async function(){
+  try{
+    if(window.claude&&claude.use){
+      var u=await claude.use("user"),db=await claude.use("db");
+      if(u&&db){G.uid=await u.id();if(G.uid)G.db=db}
+    }
+  }catch(e){}
+  $("ow").hidden=!!G.db;
+})();
+all();
+</script>
+</body>
+</html>
